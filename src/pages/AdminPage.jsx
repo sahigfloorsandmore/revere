@@ -783,7 +783,8 @@ export default function AdminPage() {
 
         <style>{`
           .admin-login-page {
-            min-height: 85vh;
+            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -842,6 +843,8 @@ export default function AdminPage() {
             border: 1.5px solid var(--neutral-300);
             border-radius: var(--radius-md);
             font-family: inherit;
+            background: #ffffff;
+            color: var(--neutral-900);
           }
           .pin-input:focus {
             outline: none;
@@ -906,21 +909,27 @@ export default function AdminPage() {
       <header className="admin-header">
         <div className="container admin-header-container">
           <div className="admin-brand">
-            <span className="admin-badge">
-              <ShieldCheck size={14} /> Clinic Admin Portal
-            </span>
-            {isSupabaseConfigured ? (
-              <span className="admin-badge" style={{ background: '#ecfdf5', color: '#065f46', borderColor: '#a7f3d0' }}>
-                <Database size={14} /> Cloud Database Active
+            <div className="admin-badges-row">
+              <span className="admin-badge">
+                <ShieldCheck size={14} /> Clinic Admin Portal
               </span>
-            ) : (
-              <span className="admin-badge" style={{ background: '#fef3c7', color: '#92400e', borderColor: '#fde68a' }}>
-                <Database size={14} /> Local Cache Mode
-              </span>
-            )}
+              {isSupabaseConfigured ? (
+                <span className="admin-badge" style={{ background: '#ecfdf5', color: '#065f46', borderColor: '#a7f3d0' }}>
+                  <Database size={14} /> Cloud Database Active
+                </span>
+              ) : (
+                <span className="admin-badge" style={{ background: '#fef3c7', color: '#92400e', borderColor: '#fde68a' }}>
+                  <Database size={14} /> Local Cache Mode
+                </span>
+              )}
+            </div>
             <h1 className="admin-heading">Revere Wellness Control Center</h1>
           </div>
           <div className="admin-top-actions">
+            <Link to="/" className="btn-admin-preview">
+              <ArrowLeft size={14} />
+              <span>Back to Site</span>
+            </Link>
             <Link to="/" className="btn-admin-preview" target="_blank" rel="noopener noreferrer">
               <span>View Live Website</span>
               <ExternalLink size={14} />
@@ -1864,7 +1873,7 @@ export default function AdminPage() {
 
           {/* TAB 2: PRACTITIONERS MANAGEMENT */}
           {activeTab === 'practitioners' && (
-            <div className="tab-content-wrapper">
+            <div className="tab-content-wrapper practitioners-tab-wrapper">
               <div className="admin-card glass-card">
                 {/* Header */}
                 <div className="card-header practitioners-header">
@@ -2857,7 +2866,7 @@ export default function AdminPage() {
                           </button>
                         </div>
 
-                        <div className="form-row-2">
+                        <div className="treatment-fields-grid">
                           <div className="form-field">
                             <label className="field-label">Treatment Service Name *</label>
                             <input 
@@ -2870,33 +2879,31 @@ export default function AdminPage() {
                             />
                           </div>
 
-                          <div className="form-row-2">
-                            <div className="form-field">
-                              <label className="field-label">Duration (Mins)</label>
-                              <input 
-                                type="number" 
-                                min="15" 
-                                max="180" 
-                                step="5"
-                                placeholder="60"
-                                value={tr.duration !== undefined ? tr.duration : 60}
-                                onChange={(e) => handleUpdateTreatment(idx, 'duration', parseInt(e.target.value) || 0)}
-                                className="form-input"
-                              />
-                            </div>
+                          <div className="form-field">
+                            <label className="field-label">Duration (Mins)</label>
+                            <input 
+                              type="number" 
+                              min="15" 
+                              max="180" 
+                              step="5"
+                              placeholder="60"
+                              value={tr.duration !== undefined ? tr.duration : 60}
+                              onChange={(e) => handleUpdateTreatment(idx, 'duration', parseInt(e.target.value) || 0)}
+                              className="form-input"
+                            />
+                          </div>
 
-                            <div className="form-field">
-                              <label className="field-label">Price ($ CAD)</label>
-                              <input 
-                                type="number" 
-                                min="0" 
-                                step="0.5"
-                                placeholder="138"
-                                value={tr.price !== undefined ? tr.price : 0}
-                                onChange={(e) => handleUpdateTreatment(idx, 'price', parseFloat(e.target.value) || 0)}
-                                className="form-input"
-                              />
-                            </div>
+                          <div className="form-field">
+                            <label className="field-label">Price ($ CAD)</label>
+                            <input 
+                              type="number" 
+                              min="0" 
+                              step="0.5"
+                              placeholder="138"
+                              value={tr.price !== undefined ? tr.price : 0}
+                              onChange={(e) => handleUpdateTreatment(idx, 'price', parseFloat(e.target.value) || 0)}
+                              className="form-input"
+                            />
                           </div>
                         </div>
 
@@ -2994,11 +3001,24 @@ export default function AdminPage() {
           color: #ffffff;
         }
         .admin-header-container {
+          max-width: 1320px;
           display: flex;
           justify-content: space-between;
           align-items: center;
           flex-wrap: wrap;
           gap: 16px;
+        }
+        .admin-brand {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+        .admin-badges-row {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
         }
         .admin-badge {
           display: inline-flex;
@@ -3012,17 +3032,18 @@ export default function AdminPage() {
           color: #d8b28d;
           padding: 4px 10px;
           border-radius: var(--radius-full);
-          margin-bottom: 6px;
+          border: 1px solid rgba(216, 178, 141, 0.25);
         }
         .admin-heading {
-          font-size: 1.55rem;
+          font-size: 1.5rem;
           color: #ffffff;
           margin: 0;
         }
         .admin-top-actions {
           display: flex;
           align-items: center;
-          gap: 12px;
+          flex-wrap: wrap;
+          gap: 10px;
         }
         .btn-admin-preview {
           display: inline-flex;
@@ -3058,26 +3079,28 @@ export default function AdminPage() {
           background: #464539;
         }
 
-        /* Tabs Nav */
+        /* Tabs Nav - Wraps cleanly so macOS / Safari never hides tabs off-screen */
         .admin-tabs-nav {
           background: #ffffff;
           border-bottom: 1px solid var(--neutral-300);
           position: sticky;
           top: 0;
           z-index: 200;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
         }
         .admin-tabs-container {
+          max-width: 1320px;
           display: flex;
-          gap: 8px;
-          overflow-x: auto;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 4px 8px;
         }
         .admin-tab-btn {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          padding: 16px 20px;
-          font-size: 0.92rem;
+          gap: 7px;
+          padding: 13px 14px;
+          font-size: 0.87rem;
           font-weight: 600;
           color: var(--neutral-600);
           border-bottom: 3px solid transparent;
@@ -3085,6 +3108,7 @@ export default function AdminPage() {
           cursor: pointer;
           transition: var(--transition);
           white-space: nowrap;
+          flex-shrink: 0;
         }
         .admin-tab-btn:hover {
           color: var(--primary-800);
@@ -3116,11 +3140,17 @@ export default function AdminPage() {
         }
 
         .admin-main-body {
-          padding-top: 32px;
+          padding-top: 28px;
+        }
+        .admin-main-body > .container {
+          max-width: 1320px;
         }
         .tab-content-wrapper {
-          max-width: 920px;
+          max-width: 960px;
           margin: 0 auto;
+        }
+        .tab-content-wrapper.practitioners-tab-wrapper {
+          max-width: 1220px;
         }
 
         .admin-toast {
@@ -3389,6 +3419,17 @@ export default function AdminPage() {
           border-color: var(--primary-400);
           color: var(--primary-800);
         }
+        .preset-btn.text-muted {
+          color: var(--neutral-600);
+          background: #ffffff;
+        }
+
+        .creative-panel {
+          margin-top: 6px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
 
         /* Content Type Selector */
         .content-type-selector {
@@ -3475,6 +3516,22 @@ export default function AdminPage() {
         }
         .video-admin-preview-box {
           background: #0d0f0c;
+        }
+        .promo-video-iframe-wrapper {
+          width: 100%;
+          position: relative;
+          padding-bottom: 56.25%;
+          height: 0;
+          overflow: hidden;
+          background: #000000;
+        }
+        .promo-video-iframe {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          border: 0;
         }
         .video-admin-player {
           max-width: 100%;
@@ -3671,6 +3728,43 @@ export default function AdminPage() {
           background: var(--neutral-50);
           transition: var(--transition);
         }
+        .form-select {
+          -webkit-appearance: none;
+          appearance: none;
+          padding-right: 38px;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23464539' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+          background-repeat: no-repeat;
+          background-position: right 12px center;
+          background-size: 16px;
+          cursor: pointer;
+        }
+        .form-divider {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin: 12px 0 4px 0;
+          color: var(--primary-800);
+          font-size: 0.82rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+        }
+        .form-divider::before,
+        .form-divider::after {
+          content: '';
+          flex: 1;
+          height: 1px;
+          background: var(--neutral-200);
+        }
+        .label-badge {
+          font-size: 0.72rem;
+          font-weight: 700;
+          padding: 2px 8px;
+          border-radius: var(--radius-full);
+          background: #dcfce7;
+          color: #15803d;
+          border: 1px solid #86efac;
+        }
         .form-input:focus, .form-textarea:focus {
           outline: none;
           border-color: var(--primary-600);
@@ -3698,6 +3792,17 @@ export default function AdminPage() {
           border-top: 1px solid var(--neutral-200);
           flex-wrap: wrap;
           gap: 14px;
+        }
+        .card-actions.sticky-actions {
+          position: sticky;
+          bottom: 0;
+          background: rgba(255, 255, 255, 0.96);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          z-index: 20;
+          padding: 16px 12px 12px 12px;
+          margin: 14px -12px -12px -12px;
+          border-radius: 0 0 var(--radius-lg) var(--radius-lg);
         }
         .actions-left {
           display: flex;
@@ -4179,6 +4284,7 @@ export default function AdminPage() {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          flex-wrap: wrap;
           gap: 8px;
         }
         .footer-left-actions {
@@ -4286,7 +4392,7 @@ export default function AdminPage() {
           background: #fee2e2;
         }
 
-        /* Modal Styles */
+        /* Modal Styles - Safari / WebKit Safe Flex & Scrolling */
         .practitioner-modal-overlay {
           position: fixed;
           top: 0;
@@ -4295,19 +4401,21 @@ export default function AdminPage() {
           bottom: 0;
           background: rgba(0, 0, 0, 0.65);
           backdrop-filter: blur(4px);
+          -webkit-backdrop-filter: blur(4px);
           z-index: 9999;
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 24px 16px;
+          padding: 20px 16px;
           overflow-y: auto;
         }
         .practitioner-modal-dialog {
           background: #ffffff;
           border-radius: var(--radius-xl);
           width: 100%;
-          max-width: 820px;
+          max-width: 840px;
           max-height: 92vh;
+          max-height: 92dvh;
           display: flex;
           flex-direction: column;
           box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
@@ -4327,6 +4435,7 @@ export default function AdminPage() {
           background: linear-gradient(135deg, #1b2018 0%, #293025 100%);
           color: #ffffff;
           border-bottom: 1px solid rgba(216, 178, 141, 0.3);
+          flex-shrink: 0;
         }
         .modal-header-left {
           display: flex;
@@ -4374,7 +4483,10 @@ export default function AdminPage() {
         }
         .modal-form-content {
           padding: 24px;
+          flex: 1 1 auto;
+          min-height: 0;
           overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
           display: flex;
           flex-direction: column;
           gap: 20px;
@@ -4385,6 +4497,7 @@ export default function AdminPage() {
           border: 1px solid var(--neutral-200);
           border-radius: var(--radius-lg);
           padding: 18px 20px;
+          flex-shrink: 0;
         }
         .modal-section-title {
           display: flex;
@@ -4542,6 +4655,14 @@ export default function AdminPage() {
           border: 1px solid var(--neutral-200);
           border-radius: var(--radius-md);
           padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .treatment-fields-grid {
+          display: grid;
+          grid-template-columns: 2fr 1fr 1fr;
+          gap: 12px;
         }
         .treatment-editor-header {
           display: flex;
@@ -4581,8 +4702,13 @@ export default function AdminPage() {
           justify-content: flex-end;
           align-items: center;
           gap: 12px;
-          padding-top: 14px;
+          padding: 14px 4px 4px 4px;
           border-top: 1px solid var(--neutral-200);
+          flex-shrink: 0;
+          position: sticky;
+          bottom: -24px;
+          background: var(--neutral-50);
+          z-index: 10;
         }
         .btn-save-modal {
           display: inline-flex;
@@ -4602,6 +4728,7 @@ export default function AdminPage() {
           bottom: 0;
           background: rgba(0, 0, 0, 0.7);
           backdrop-filter: blur(4px);
+          -webkit-backdrop-filter: blur(4px);
           z-index: 10000;
           display: flex;
           align-items: center;
@@ -4666,7 +4793,7 @@ export default function AdminPage() {
         }
 
         @media (max-width: 768px) {
-          .form-row-2, .content-type-selector {
+          .form-row-2, .content-type-selector, .treatment-fields-grid {
             grid-template-columns: 1fr;
           }
           .card-actions {

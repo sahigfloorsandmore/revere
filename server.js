@@ -8,9 +8,39 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.join(__dirname, 'dist');
 
-// Auto-build if dist/index.html does not exist yet
-if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
-  console.log('Build output not found. Running vite build...');
+// Helper to find the latest modification timestamp across source files/folders
+function getLatestMtimeMs(targetPath) {
+  if (!fs.existsSync(targetPath)) return 0;
+  const stat = fs.statSync(targetPath);
+  if (!stat.isDirectory()) return stat.mtimeMs;
+
+  let latest = stat.mtimeMs;
+  for (const entry of fs.readdirSync(targetPath)) {
+    const childLatest = getLatestMtimeMs(path.join(targetPath, entry));
+    if (childLatest > latest) latest = childLatest;
+  }
+  return latest;
+}
+
+function shouldRebuildDist() {
+  const distIndex = path.join(DIST_DIR, 'index.html');
+  if (!fs.existsSync(distIndex)) return true;
+
+  const distMtime = fs.statSync(distIndex).mtimeMs;
+  const watchedPaths = [
+    path.join(__dirname, 'src'),
+    path.join(__dirname, 'public'),
+    path.join(__dirname, 'index.html'),
+    path.join(__dirname, 'package.json'),
+    path.join(__dirname, 'vite.config.js')
+  ];
+
+  return watchedPaths.some((p) => getLatestMtimeMs(p) > distMtime);
+}
+
+// Auto-build if dist/index.html is missing or older than source files
+if (shouldRebuildDist()) {
+  console.log('Building latest frontend bundle (vite build)...');
   try {
     execSync('npx vite build', { stdio: 'inherit' });
   } catch (err) {
@@ -67,11 +97,13 @@ const server = http.createServer((req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
-    // Cache static assets with hash in dist/assets for 1 year, others no-cache
+    // Cache hashed assets in dist/assets for 1 year; force fresh fetch for index.html / SPA routes
     if (filePath.includes(path.join('dist', 'assets'))) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     } else {
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
     }
 
     res.writeHead(200, { 'Content-Type': contentType });
